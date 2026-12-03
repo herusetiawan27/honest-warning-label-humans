@@ -10,9 +10,10 @@
 // ("as if something changed") rather than shock.
 //
 // This program validates the line against the sealed gate (1..180 UTF-8
-// characters, not only whitespace, a single line, at most 25 words),
-// writes it to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output/entry.txt),
-// then reads it back and verifies byte-for-byte what the judge will read.
+// characters, not only whitespace, a single line, at most 25 words, plain
+// text with no formatting marks), writes it to
+// $MAKEFUN_OUTPUT_DIR/entry.txt (default /output/entry.txt), then reads it
+// back and verifies byte-for-byte what the judge will read.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -48,6 +49,11 @@ function validate(text: string): void {
   const terminators = text.match(/[.!?]/g) ?? [];
   if (terminators.length !== 1 || !/[.!?]$/.test(text)) {
     throw new Error("entry must be exactly one sentence");
+  }
+  // Plain text only: no markdown, quotes-as-formatting, or stray symbols
+  // a judge could read as notes rather than the label itself.
+  if (/[*_`#>|\\]/.test(text)) {
+    throw new Error("entry must be plain text with no formatting marks");
   }
   // It must read as a warning label.
   if (!/^WARNING:/.test(text)) {
